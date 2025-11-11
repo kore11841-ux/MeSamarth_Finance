@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Me. Samarth Finance - Demo</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--accent:#0b63d3;--muted:#666}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Arial;margin:0;padding:0}
+    body{background:var(--bg);color:#111}
+    /* splash */
+    #splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b63d3, #2aa2f7);color:#fff;z-index:50}
+    #splash h1{font-size:28px;letter-spacing:1px}
+
+    /* layout */
+    .container{max-width:960px;margin:18px auto;padding:12px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(10,20,40,0.06);margin-bottom:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    .btn.secondary{background:#eee;color:#111}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    h2{font-size:18px;margin-bottom:8px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd}
+    table{width:100%;border-collapse:collapse}
+    table th,table td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* nav */
+    .menu{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .menu button{flex:1;min-width:150px}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);z-index:60}
+    .modal .box{width:100%;max-width:720px;background:#fff;padding:16px;border-radius:10px}
+    .close{background:#eee;padding:6px;border-radius:6px;border:none}
+
+    /* responsive */
+    @media(max-width:600px){#splash h1{font-size:20px}.container{padding:8px}}
+
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f6ff;color:var(--accent);font-size:12px}
+    .danger{background:#fff2f2;color:#c23}
+  </style>
+</head>
+<body>
+  <div id="splash"><h1>Me. Samarth Finance</h1></div>
+
+  <div class="container" id="app" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2>Main Menu</h2>
+          <div class="small">Quick access to common tasks</div>
+        </div>
+        <div class="small">Data stored in browser (Local)</div>
+      </div>
+      <div class="menu">
+        <button class="btn" onclick="showSection('addCustomer')">1. Add Customer</button>
+        <button class="btn" onclick="showSection('pigmy')">2. Pigmy</button>
+        <button class="btn" onclick="showSection('customerList')">3. Customer List</button>
+        <button class="btn" onclick="showSection('loanSection')">4. Loan Section</button>
+        <button class="btn" onclick="showSection('accountCheck')">5. Account Checking</button>
+      </div>
+    </div>
+
+    <!-- Add Customer -->
+    <div id="addCustomer" class="card" style="display:none">
+      <h2>Add Customer</h2>
+      <div class="grid">
+        <div>
+          <label>Name</label>
+          <input id="c_name" placeholder="Customer full name">
+        </div>
+        <div>
+          <label>Account Number (auto)</label>
+          <input id="c_acc" disabled>
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input id="c_mobile" placeholder="Mobile number">
+        </div>
+        <div>
+          <label>Aadhaar Photo (optional)</label>
+          <input id="c_aadhaar" type="file" accept="image/*">
+        </div>
+        <div>
+          <label>Has Loan?</label>
+          <select id="c_hasLoan">
+            <option value="no">No — Savings only</option>
+            <option value="yes">Yes — Create loan</option>
+          </select>
+        </div>
+        <div id="loanFields" style="display:none">
+          <label>Loan Amount</label>
+          <input id="c_loan_amount" placeholder="Loan principal">
+          <label>Interest Percentage (annual)</label>
+          <input id="c_loan_rate" placeholder="e.g. 12">
+          <label>Loan End Date</label>
+          <input id="c_loan_end" type="date">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn" onclick="saveCustomer()">Save Customer</button>
+        <button class="btn secondary" onclick="clearAddCustomer()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Pigmy -->
+    <div id="pigmy" class="card" style="display:none">
+      <h2>Pigmy (Savings Deposit/Withdrawal)</h2>
+      <div class="grid">
+        <div>
+          <label>Account Number</label>
+          <input id="p_acc" placeholder="Type or scan account..." oninput="pigmyLookup()">
+        </div>
+        <div>
+          <label>Customer Name</label>
+          <input id="p_name" disabled>
+        </div>
+        <div>
+          <label>Operation</label>
+          <select id="p_op">
+            <option value="deposit">Deposit</option>
+            <option value="withdraw">Withdraw</option>
+          </select>
+        </div>
+        <div>
+          <label>Amount</label>
+          <input id="p_amount" placeholder="Amount">
+        </div>
+      </div>
+      <div style="margin-top:8px">
+        <button class="btn" onclick="pigmySubmit()">Submit</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <h3>Current Account Summary</h3>
+        <div id="p_summary" class="small">Enter account number to view summary</div>
+      </div>
+    </div>
+
+    <!-- Customer List -->
+    <div id="customerList" class="card" style="display:none">
+      <h2>Customer List / Search</h2>
+      <div style="margin-bottom:8px">
+        <input id="search_acc" placeholder="Enter account number to view details" style="width:60%">
+        <button class="btn secondary" onclick="showCustomerDetails()">Show</button>
+      </div>
+      <div id="cust_details"></div>
+
+      <hr>
+      <h3>All Customers</h3>
+      <div id="all_customers"></div>
+    </div>
+
+    <!-- Loan Section -->
+    <div id="loanSection" class="card" style="display:none">
+      <h2>Loan Section</h2>
+      <div id="loan_list"></div>
+    </div>
+
+    <!-- Account Checking -->
+    <div id="accountCheck" class="card" style="display:none">
+      <h2>Customer Personal Account Checking</h2>
+      <div style="margin-bottom:8px">
+        <input id="check_acc" placeholder="Account number">
+        <button class="btn" onclick="checkAccount()">Check</button>
+      </div>
+      <div id="check_result"></div>
+    </div>
+
+  </div>
+
+  <!-- modal placeholder -->
+  <div id="modal" class="modal"><div class="box"><div id="modal_content"></div><div style="text-align:right;margin-top:10px"><button class="close" onclick="closeModal()">Close</button></div></div></div>
+
+  <script>
+    // --------- Simple client DB using localStorage ---------
+    const DB = {
+      customers: [],
+      transactions: [] // {acc, type, amount, date, note}
+    };
+
+    function loadDB(){
+      const raw = localStorage.getItem('msf_db');
+      if(raw){
+        try{const parsed=JSON.parse(raw);DB.customers=parsed.customers||[];DB.transactions=parsed.transactions||[]}catch(e){console.error(e)}
+      }
+      renderAllCustomers();renderLoans();
+    }
+    function saveDB(){localStorage.setItem('msf_db',JSON.stringify(DB));}
+
+    // Auto account number generator
+    function nextAcc(){
+      if(DB.customers.length===0) return 'MSF1001';
+      const last = DB.customers[DB.customers.length-1].acc;
+      const n = parseInt(last.replace(/[^0-9]/g,''))||1000;return 'MSF'+(n+1);
+    }
+
+    // Splash
+    window.addEventListener('load',()=>{
+      loadDB();
+      setTimeout(()=>{document.getElementById('splash').style.display='none';document.getElementById('app').style.display='block';document.getElementById('c_acc').value = nextAcc();},2000);
+    });
+
+    // Navigation
+    function showSection(id){
+      ['addCustomer','pigmy','customerList','loanSection','accountCheck'].forEach(k=>document.getElementById(k).style.display='none');
+      document.getElementById(id).style.display='block';
+      if(id==='customerList') renderAllCustomers();
+      if(id==='loanSection') renderLoans();
+    }
+
+    // Add Customer
+    document.getElementById('c_hasLoan').addEventListener('change',e=>{
+      document.getElementById('loanFields').style.display = e.target.value==='yes' ? 'block':'none';
+    });
+
+    function clearAddCustomer(){
+      document.getElementById('c_name').value='';document.getElementById('c_mobile').value='';document.getElementById('c_aadhaar').value='';document.getElementById('c_hasLoan').value='no';document.getElementById('loanFields').style.display='none';document.getElementById('c_acc').value=nextAcc();
+    }
+
+    function saveCustomer(){
+      const name=document.getElementById('c_name').value.trim();
+      if(!name){alert('Enter name');return}
+      const acc=document.getElementById('c_acc').value;
+      const mobile=document.getElementById('c_mobile').value.trim();
+      const hasLoan=document.getElementById('c_hasLoan').value==='yes';
+      const loan_amount = hasLoan ? parseFloat(document.getElementById('c_loan_amount').value||0) : 0;
+      const loan_rate = hasLoan ? parseFloat(document.getElementById('c_loan_rate').value||0) : 0;
+      const loan_end = hasLoan ? document.getElementById('c_loan_end').value||null : null;
+
+      // handle photo
+      const fileInput = document.getElementById('c_aadhaar');
+      if(fileInput.files && fileInput.files[0]){
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          const cust = {acc,name,mobile,active:true,aadhaar:reader.result,loan:{hasLoan,loan_amount,loan_rate,loan_end,outstanding:loan_amount},created: new Date().toISOString()};
+          DB.customers.push(cust);saveDB();alert('Customer saved');clearAddCustomer();renderAllCustomers();renderLoans();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        const cust = {acc,name,mobile,active:true,aadhaar:null,loan:{hasLoan,loan_amount,loan_rate,loan_end,outstanding:loan_amount},created: new Date().toISOString()};
+        DB.customers.push(cust);saveDB();alert('Customer saved');clearAddCustomer();renderAllCustomers();renderLoans();
+      }
+    }
+
+    // Pigmy
+    function pigmyLookup(){const acc=document.getElementById('p_acc').value.trim();const c = DB.customers.find(x=>x.acc===acc);document.getElementById('p_name').value = c?c.name:'';updatePigmySummary(acc)}
+
+    function pigmySubmit(){const acc=document.getElementById('p_acc').value.trim();const op=document.getElementById('p_op').value;const amt=parseFloat(document.getElementById('p_amount').value||0);if(!acc||!amt){alert('Enter account and amount');return}const c = DB.customers.find(x=>x.acc===acc);if(!c){alert('Account not found');return} if(!c.active){alert('Customer is deactive. Activate first.');return}
+      const txn = {acc,type: op==='deposit'?'pigmy_deposit':'pigmy_withdraw',amount:amt,date:new Date().toISOString()};DB.transactions.push(txn);
+      // update pigmy balance field on customer
+      c.pigmy = c.pigmy || 0; c.pigmy = op==='deposit' ? c.pigmy + amt : c.pigmy - amt;
+      saveDB();alert('Transaction saved');updatePigmySummary(acc);renderAllCustomers();
+    }
+
+    function updatePigmySummary(acc){const summaryEl=document.getElementById('p_summary');const c=DB.customers.find(x=>x.acc===acc);if(!c){summaryEl.innerHTML='Account not found';return}const total = c.pigmy||0;const hist = DB.transactions.filter(t=>t.acc===acc && (t.type==='pigmy_deposit' || t.type==='pigmy_withdraw')).slice(-10).map(t=>`<div class="small">${new Date(t.date).toLocaleString()} — ${t.type} — ${t.amount}</div>`).join('');summaryEl.innerHTML=`<div><strong>${c.name}</strong> (Acc: ${acc})</div><div class="small">Current Pigmy Balance: ₹${total.toFixed(2)}</div><div style="margin-top:8px"><strong>Recent:</strong>${hist||'<div class="small">No transactions yet</div>'}</div>`}
+
+    // Customer List
+    function renderAllCustomers(){const el=document.getElementById('all_customers');if(!el) return; if(DB.customers.length===0){el.innerHTML='<div class="small">No customers yet.</div>';return}
+      const rows = DB.customers.map(c=>`<div class="card" style="padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><div><strong>${c.name}</strong><div class="small">Acc: ${c.acc} • ${c.mobile || ''}</div></div><div><button class="btn secondary" onclick="viewCustomer('${c.acc}')">View</button> <button class="btn" onclick="toggleActive('${c.acc}')">${c.active? 'Deactivate':'Activate'}</button></div></div></div>`).join('');el.innerHTML=rows}
+
+    function viewCustomer(acc){const c = DB.customers.find(x=>x.acc===acc);if(!c){alert('Not found');return}
+      let html = `<h3>${c.name} — ${c.acc}</h3><div class="small">Mobile: ${c.mobile||''} • Status: ${c.active?'<span class="badge">Active</span>':'<span class="badge danger">Deactive</span>'}</div>`;
+      if(c.aadhaar) html += `<div style="margin-top:8px"><img src="${c.aadhaar}" alt="aadhaar" style="max-width:140px;border-radius:8px;border:1px solid #eee"></div>`;
+      html += `<h4 style="margin-top:10px">Loan</h4>`;
+      if(c.loan && c.loan.hasLoan){html+=`<div class="small">Amount: ₹${(c.loan.loan_amount||0).toFixed(2)} • Outstanding: ₹${(c.loan.outstanding||0).toFixed(2)} • Rate: ${c.loan.loan_rate}% • End: ${c.loan.loan_end||'N/A'}</div>`} else html+=`<div class="small">No loan (Saving only)</div>`;
+      html += `<h4 style="margin-top:10px">Pigmy Balance</h4><div class="small">₹${(c.pigmy||0).toFixed(2)}</div>`;
+      html += `<h4 style="margin-top:10px">Transactions</h4>`;
+      const tx = DB.transactions.filter(t=>t.acc===acc).map(t=>`<div class="small">${new Date(t.date).toLocaleString()} • ${t.type} • ₹${t.amount}</div>`).join('')||'<div class="small">No transactions</div>';
+      html += tx;
+      document.getElementById('modal_content').innerHTML = html;document.getElementById('modal').style.display='flex';
+    }
+    function closeModal(){document.getElementById('modal').style.display='none'}
+
+    // show details from search
+    function showCustomerDetails(){const acc=document.getElementById('search_acc').value.trim();const el=document.getElementById('cust_details');const c=DB.customers.find(x=>x.acc===acc);if(!c){el.innerHTML='<div class="small">Account not found</div>';return}
+      let html=`<div><strong>${c.name}</strong> (Acc: ${c.acc})</div><div class="small">Mobile: ${c.mobile||''}</div><div style="margin-top:8px"><strong>Loan:</strong> ${c.loan && c.loan.hasLoan?('Outstanding ₹'+(c.loan.outstanding||0)+' • End: '+(c.loan.loan_end||'N/A')):'No loan'}</div><div style="margin-top:8px"><strong>Pigmy:</strong> ₹${(c.pigmy||0).toFixed(2)}</div><h4 style="margin-top:8px">Transactions</h4>`;
+      html += DB.transactions.filter(t=>t.acc===acc).map(t=>`<div class="small">${new Date(t.date).toLocaleString()} • ${t.type} • ₹${t.amount}</div>`).join('')||'<div class="small">No transactions</div>';
+      el.innerHTML=html;
+    }
+
+    // Loan Section
+    function renderLoans(){const el=document.getElementById('loan_list');if(!el) return;const loaners = DB.customers.filter(c=>c.loan && c.loan.hasLoan);
+      if(loaners.length===0){el.innerHTML='<div class="small">No active loans</div>';return}
+      const rows = loaners.map(c=>{
+        const due = c.loan.loan_end ? new Date(c.loan.loan_end) : null;const overdue = due && new Date() > due;
+        return `<div class="card" style="padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${c.name}</strong><div class="small">Acc: ${c.acc} • Outstanding: ₹${(c.loan.outstanding||0).toFixed(2)}</div><div class="small">End: ${c.loan.loan_end||'N/A'}</div></div><div>${overdue?'<div class="badge danger">OVERDUE</div>':(due?'<div class="badge">Due on '+due.toLocaleDateString()+'</div>':'')}<div style="margin-top:6px"><button class="btn" onclick="viewCustomer(\'${c.acc}\')">View</button></div></div></div></div>`
+      }).join('');el.innerHTML=rows}
+
+    // Account Checking
+    function checkAccount(){const acc=document.getElementById('check_acc').value.trim();const el=document.getElementById('check_result');const c=DB.customers.find(x=>x.acc===acc);if(!c){el.innerHTML='<div class="small">Account not found</div>';return}
+      if(!c.active){el.innerHTML='<div class="small danger">Customer is deactive. Activate first to check account.</div>';return}
+      let html=`<div><strong>${c.name}</strong> (Acc: ${c.acc})</div><div class="small">Mobile: ${c.mobile||''}</div><div style="margin-top:8px"><strong>Pigmy:</strong> ₹${(c.pigmy||0).toFixed(2)}</div>`;
+      html += `<h4 style="margin-top:8px">Recent Transactions</h4>`;
+      html += DB.transactions.filter(t=>t.acc===acc).slice(-20).reverse().map(t=>`<div class="small">${new Date(t.date).toLocaleString()} • ${t.type} • ₹${t.amount}</div>`).join('')||'<div class="small">No transactions</div>';
+      el.innerHTML=html
+    }
+
+    // Toggle active
+    function toggleActive(acc){const c=DB.customers.find(x=>x.acc===acc);if(!c) return; c.active = !c.active; saveDB();renderAllCustomers();alert('Customer '+(c.active?'Activated':'Deactivated'))}
+
+    // initial show
+    showSection('addCustomer');
+  </script>
+</body>
+</html>
